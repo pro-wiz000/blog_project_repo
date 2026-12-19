@@ -1,0 +1,137 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} | The Daily Journal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            {% if post.category %}
+            <span class="badge bg-danger mb-3">
+                {{ post.category.name }}
+            </span>
+            {% endif %}
+
+            <h1 class="display-5 fw-bold mb-3">
+                {{ post.title }}
+            </h1>
+
+            <p class="text-muted mb-4">
+                Written by {{ post.author.username }}
+                · {{ post.created_at|date:"F d, Y" }}
+            </p>
+
+            {% if post.image %}
+            <img
+                src="{{ post.image.url }}"
+                class="img-fluid rounded mb-4 w-100"
+                alt="{{ post.title }}"
+                style="max-height: 500px; object-fit: cover;"
+            >
+            {% endif %}
+
+            <article class="fs-5" style="line-height: 1.9;">
+                {{ post.content|linebreaks }}
+            </article>
+
+            <hr class="my-5">
+
+            <a href="{% url 'home' %}" class="btn btn-outline-dark">
+                Back to Homepage
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+
+<hr class="my-5">
+
+<!-- Like section -->
+<div class="mb-5">
+    <h4 class="fw-bold">Enjoyed this article?</h4>
+
+    {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'toggle_like' post.slug %}">
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn {% if is_liked %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                {% if is_liked %}
+                    ♥ Liked
+                {% else %}
+                    ♡ Like Article
+                {% endif %}
+            </button>
+        </form>
+    {% else %}
+        <p>
+            <a href="{% url 'login' %}">Log in</a>
+            to like this article.
+        </p>
+    {% endif %}
+
+    <p class="text-muted mt-2">
+        {{ total_likes }} likes
+    </p>
+</div>
+
+<hr>
+
+<!-- Comments section -->
+<section class="mt-5">
+
+    <h3 class="fw-bold mb-4">
+        Comments ({{ comments.count }})
+    </h3>
+
+    {% if user.is_authenticated %}
+        <form method="POST"
+              action="{% url 'add_comment' post.slug %}"
+              class="mb-5">
+
+            {% csrf_token %}
+
+            {{ comment_form.content }}
+
+            <button type="submit" class="btn btn-dark mt-3">
+                Post Comment
+            </button>
+        </form>
+    {% else %}
+        <p>
+            <a href="{% url 'login' %}">Log in</a>
+            to join the discussion.
+        </p>
+    {% endif %}
+
+    {% for comment in comments %}
+        <div class="border-bottom py-3">
+
+            <h6 class="fw-bold mb-1">
+                {{ comment.author.username }}
+            </h6>
+
+            <small class="text-muted">
+                {{ comment.created_at|date:"M d, Y - H:i" }}
+            </small>
+
+            <p class="mt-2 mb-0">
+                {{ comment.content|linebreaks }}
+            </p>
+
+        </div>
+
+    {% empty %}
+        <p class="text-muted">
+            No comments yet. Be the first to comment!
+        </p>
+    {% endfor %}
+
+</section>
+
+{% endblock %}
